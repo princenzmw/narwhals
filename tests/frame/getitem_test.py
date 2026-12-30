@@ -292,6 +292,25 @@ def test_getitem_negative_slice(constructor_eager: ConstructorEager) -> None:
     assert_equal_data({"col1": result_s}, expected)
 
 
+@pytest.mark.parametrize(
+    ("selector", "expected"),
+    [
+        (slice(-100, 2), {"a": [1, 2]}),
+        (slice(-100, -90), {"a": []}),
+        (slice(-10, -1), {"a": [1, 2, 3]}),
+        (range(-10, 2), {"a": [1, 2]}),
+    ],
+)
+def test_getitem_negative_slice_out_of_bounds(
+    constructor_eager: ConstructorEager,
+    selector: slice | range,
+    expected: dict[str, list[int]],
+) -> None:
+    nw_df = nw.from_native(constructor_eager({"a": [1, 2, 3, 4]}), eager_only=True)
+    assert_equal_data(nw_df[selector], expected)
+    assert_equal_data({"a": nw_df["a"][selector]}, expected)
+
+
 def test_zeroth_row_no_columns(constructor_eager: ConstructorEager) -> None:
     pytest.importorskip("numpy")
     import numpy as np

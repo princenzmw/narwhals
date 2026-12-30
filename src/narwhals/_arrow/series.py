@@ -504,13 +504,13 @@ class ArrowSeries(EagerSeries["ChunkedArrayAny"]):
         start = rows.start or 0
         stop = rows.stop if rows.stop is not None else len(self.native)
         if start < 0:
-            start = len(self.native) + start
+            start = max(0, len(self.native) + start)
         if stop < 0:
-            stop = len(self.native) + stop
+            stop = max(0, len(self.native) + stop)
         if rows.step is not None and rows.step != 1:
             msg = "Slicing with step is not supported on PyArrow tables"
             raise NotImplementedError(msg)
-        return self._with_native(self.native.slice(start, stop - start))
+        return self._with_native(self.native.slice(start, max(0, stop - start)))
 
     def scatter(self, indices: Self, values: Self) -> Self:
         n_values, n_indices = len(values), len(indices)
